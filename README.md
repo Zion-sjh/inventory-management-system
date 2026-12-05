@@ -1,63 +1,80 @@
+
 # 商品库存管理系统
 
-阶段四后端已完成，共 32 项接口，覆盖登录授权、用户管理、主数据维护、出入库、库存预警、历史记录和首页统计。业务页面待阶段五联调。本机 MySQL 8.0.45 的 3306 实例已初始化 inventory_management，Spring Boot 正常模式使用专用应用账号连接并通过 MyBatis 查询验证。Vue 欢迎页通过开发代理读取真实健康状态。设计采用 ADMIN / STAFF 双角色、每笔一种商品、提交即记账；库存与流水同事务。
+面向中小商家的单仓库商品库存管理系统。阶段五已完成 Vue 的 9 个业务页面，对接 Spring Boot 的 32 项业务及认证接口。管理员维护主数据、库存和账号，仓管员查询商品、分类、供应商及库存，并登记出入库。每笔业务对应一种商品，提交即记账。库存更新与流水写入使用同一事务。
 
-## 架构与技术栈
+## 用 IDEA 打开项目
 
-浏览器 → Vue 3.5.47 / Element Plus / Vue Router / ECharts → Axios / Vite 8.4.1 → Spring Boot 3.5.16（内置 Tomcat）→ 原生 MyBatis Starter 3.0.5 → MySQL 8.0.45。IDEA 打开项目根目录并导入 backend/pom.xml，Project SDK 选已有 JDK 21.0.10，编译目标 17，Maven 选 Wrapper 3.9.11。前端使用 Node 22.22.2 与 npm 10.9.7；DataGrip 管理 MySQL。
+在 IntelliJ IDEA 选择 **File → Open**，打开 `D:\software_engineering\inventory-management-system`。Maven 工具窗口导入 `backend/pom.xml`，Project SDK 选已有 JDK 21.0.10，Maven 选项目 Wrapper 3.9.11。Java 编译目标为 17。IDEA 项目视图可以查看前端和后端，在 Terminal 中分别打开两个终端标签。
 
 |路径|用途|
 |---|---|
-|frontend/|Vue 工程、锁文件、Vite 开发代理|
-|backend/|Spring Boot 工程、Maven Wrapper、bootstrap 健康检查|
-|sql/|建表、种子数据、完整初始化、只读验收及应用账号授权|
-|docs/|项目文档、diagrams 设计源文件及 SVG、screenshots 运行截图|
+|frontend/src/api、utils|Axios、接口方法、会话、页码和表单工具|
+|frontend/src/router、layout|Vue Router、公共导航、权限菜单|
+|frontend/src/views、components、assets|业务页面、可复用组件及样式|
+|backend/|Spring Boot、原生 MyBatis XML、Maven Wrapper、JUnit|
+|sql/|建库建表、种子、验收查询及最小应用权限|
+|docs/|软件工程文档、设计图、测试记录、截图|
 |AGENTS.md|后续开发、权限与验收规范|
 
-## 设计文档
+## 架构与技术栈
 
-|文档|文档|
-|---|---|
-|[可行性分析](docs/01-可行性分析.md)|[项目开发计划](docs/02-项目开发计划.md)|
-|[系统需求与权限](docs/03-需求分析.md)|[概要设计与前端页面](docs/04-概要设计.md)|
-|[详细设计与库存事务](docs/05-详细设计.md)|[六表设计与数据字典](docs/06-数据库设计.md)|
-|[接口规范](docs/07-接口文档.md)|[软件测试计划](docs/08-软件测试.md)|
-|[设计图索引](docs/diagrams/README.md)|[开发日志](docs/10-项目开发日志.md)|
-|[DataGrip 与命令行操作](docs/09-DataGrip使用说明.md)|[后端核心代码阅读指南](docs/后端核心代码阅读指南.md)|
+浏览器 → Vue 3.5.47 / Element Plus 2.14.9 / Vue Router 4.6.4 / ECharts 6.1.0 → Axios 1.22.0 / Vite 8.4.1 → Spring Boot 3.5.16（内置 Tomcat）→ 原生 MyBatis Starter 3.0.5 → MySQL 8.0.45。前端使用 Node.js 22.22.2、npm 10.9.7 与 plugin-vue 6.1.1。IntelliJ IDEA 2026.1.2 用于开发，DataGrip 管理 MySQL。
 
-## 初始化与启动
+## 本机启动
 
-当前设备已建库、导入种子并写入本地应用账号配置，直接执行正常模式启动即可。下方初始化步骤用于新设备或全新项目库。DataGrip 已有数据源刷新后，在 Schemas 中勾选 inventory_management，即可在 Tables 下查看六张表。
+1. 在 DataGrip 连接 `localhost:3306`，刷新数据源，在 Schemas 中勾选 `inventory_management`，展开 Tables 可查看六张表。这台设备已建库、导入示例和配置应用账号。可在 PowerShell 执行 `Get-Service MySQL80` 查看服务。若已停止，可在有权限的本地终端执行 `Start-Service MySQL80`。
+2. 在 IDEA 第一个终端启动后端。工作目录需是 `backend`，本机正常模式会读取已配置的本地属性，连接 MySQL 失败时会中止启动。
 
-1. 用已有的 MySQL 管理连接检查登录权限及项目库状态。对新库按 [DataGrip 与命令行教程](docs/09-DataGrip使用说明.md) 执行 [init.sql](sql/init.sql)。它等于 [01-schema.sql](sql/01-schema.sql) 和 [02-seed.sql](sql/02-seed.sql) 顺序拼接，无外部路径依赖。用 [03-verify.sql](sql/03-verify.sql) 只读验收。已有来源不明或结构不同的库，先检查，不执行导入。
-2. 由管理连接建立项目专用账号 inventory_app@127.0.0.1，并按 [04-app-grants.sql](sql/04-app-grants.sql) 授权。复制 backend/application-local.properties.example 为同目录 application-local.properties，填写本地应用账户密码。这个实际配置文件被 Git 忽略。IDEA 运行 Backend 时将工作目录设为 backend。
-3. 正常运行模式是 Spring Boot 默认模式。配置项为 DB_HOST（默认 localhost）、DB_PORT（3306）、DB_NAME（inventory_management）、DB_USERNAME（inventory_app）、DB_PASSWORD（必填）。同机运行、按 127.0.0.1 授权时，示例配置显式选用该地址。也可在 IDE 的本地运行配置中设置进程环境变量。
-4. 在 backend 执行下列启动命令。正常模式启动前执行数据库查询，连接或探针失败时中止启动。运行期间接不上数据库时，健康接口返回 HTTP 503、status DOWN。
-5. 前端在 frontend 执行 npm ci、npm run dev，访问 http://localhost:5173。后端健康检查为 http://localhost:8080/api/health。
+   ```powershell
+   Set-Location 'D:\software_engineering\inventory-management-system\backend'
+   .\mvnw.cmd spring-boot:run
+   ```
 
-```powershell
-# 正常模式
-.\mvnw.cmd spring-boot:run
-# 仅用于独立诊断 HTTP 的 bootstrap 模式，返回数据库未验证
-.\mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=bootstrap'
-```
+3. 在第二个终端安装锁定依赖并启动 Vue。重新执行 `npm.cmd ci` 前先停止本项目的 Vite。
 
-可执行包诊断启动仍支持在 backend 运行 java -jar target/inventory-backend-0.1.0.jar --spring.profiles.active=bootstrap。
+   ```powershell
+   Set-Location 'D:\software_engineering\inventory-management-system\frontend'
+   npm.cmd ci
+   npm.cmd run dev
+   ```
 
-## 验证
+4. 用浏览器打开 [商品库存管理系统](http://localhost:5173)，使用下方的演示账号登录。Vite 将 `/api` 转到 8080。[后端健康检查](http://localhost:8080/api/health) 正常时返回 `status: UP` 和 `MySQL 已连接`。
+5. 在各自终端按 Ctrl+C 停止开发服务。前端构建可在 `frontend` 执行 `npm.cmd run build`，产物位于 `frontend/dist`。若把产物部署到其他 Web 服务，需配置前端路由回退至 index.html，并保持同源转发 `/api`。
 
-在 backend 执行 .\mvnw.cmd clean verify，默认运行 bootstrap 测试。启用 INVENTORY_MYSQL_TEST=true 可运行 3 项真实 MySQL 只读测试。完整 HTTP 写入测试执行 13 项，须先创建独立 MySQL 实例并导入种子。将 sql/init.sql 和 sql/04-app-grants.sql 中的库名替换为同一个 inventory_stage4_ 前缀测试库，配置 DB_HOST、非 3306 的 DB_PORT、DB_NAME、测试应用账号及凭据，再设置 INVENTORY_WRITE_TEST=true 和 INVENTORY_TEST_DATADIR（独立实例的数据目录）。隔离管理账号密码通过 INVENTORY_TEST_ADMIN_PASSWORD 本地提供。测试会校验实际库名、端口和数据目录。前端回归使用 npm ci 和 npm run build。
+### 新设备或全新项目库
 
-联调时先 GET /api/auth/csrf，再以 JSON POST /api/auth/login，成功后重新获取令牌。客户端保留同源 JSESSIONID，写请求带 X-CSRF-TOKEN。详见 [接口规范](docs/07-接口文档.md)。
+用管理连接先检查现有库。按 [DataGrip 使用说明](docs/09-DataGrip使用说明.md) 对新库导入 [init.sql](sql/init.sql)，再用 [03-verify.sql](sql/03-verify.sql) 只读验收。`init.sql` 包含 `01-schema.sql` 与 `02-seed.sql`。现有演示库可直接使用，其他来源或结构不同的库需先核对。
 
-演示账号只用于隔离演示数据。下列是随项目公开的示例密码，导入生成 BCrypt 哈希，尚无业务登录页。勿将这些示例复用于数据库用户或实际账号。
+按 [04-app-grants.sql](sql/04-app-grants.sql) 建立并授权 `inventory_app@127.0.0.1`。从 `backend/application-local.properties.example` 复制本地配置模板为同目录的 `application-local.properties`，填写项目应用账号的凭据。此本地文件由 Git 忽略。正常模式也接受 `DB_HOST`、`DB_PORT`、`DB_NAME`、`DB_USERNAME`、`DB_PASSWORD` 环境变量。
+
+单独诊断 HTTP 时，可在 `backend` 运行 `.\mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=bootstrap'`。该模式显示数据库未验证。也可执行 `java -jar target/inventory-backend-0.1.0.jar --spring.profiles.active=bootstrap`。
+
+### 公共演示账号
+
+导入项目自带示例数据后，下列账号可在 Vue 登录页使用。密码由种子脚本存成 BCrypt 哈希，示例密码仅用于课程演示。
 
 |系统演示账号|角色|公开演示密码|
 |---|---|---|
-|demo_admin|ADMIN|InventoryDemoAdmin!2026|
-|demo_staff|STAFF|InventoryDemoStaff!2026|
-|demo_staff2|STAFF|InventoryDemoStaff2!2026|
+|demo_admin|管理员（ADMIN）|InventoryDemoAdmin!2026|
+|demo_staff|仓管员（STAFF）|InventoryDemoStaff!2026|
+|demo_staff2|仓管员（STAFF）|InventoryDemoStaff2!2026|
 
-## 本机环境
+## 验证
 
-Maven Wrapper 的项目级仓库为 HTTPS Maven Central。执行 npm ci 前先停止占用 node_modules 的本项目 Vite。前端开发可用 IDEA 内置终端。IDEA 可见界面的导入和锁问题仍由用户验证。阶段一和后续实测结果见 [开发日志](docs/10-项目开发日志.md)。
+阶段五以 Edge 和隔离 MySQL 完成业务页面联调，32 项对接实测见核对表。前端 `npm.cmd ci` 及 `npm.cmd run build` 完成，后端 `clean verify` 共 17 项回归通过。阶段六正式系统验收在后续执行。
+
+后端执行 `.\mvnw.cmd clean verify` 默认运行 bootstrap 测试。启用 `INVENTORY_MYSQL_TEST=true` 可运行 3 项 MySQL 只读测试。13 项 HTTP 写入测试使用独立 MySQL 实例，将初始化与授权脚本的库名替换为同一个 `inventory_stage4_` 前缀测试库。配置独立的非 3306 端口、测试应用账号、数据目录，设置 `INVENTORY_WRITE_TEST=true` 和 `INVENTORY_TEST_DATADIR`。隔离管理员凭据通过本地 `INVENTORY_TEST_ADMIN_PASSWORD` 提供。测试会核验实际库名、端口与数据目录。
+
+## 文档
+
+|文档|文档|
+|---|---|
+|[可行性分析](docs/01-可行性分析.md)|[开发计划](docs/02-项目开发计划.md)|
+|[系统需求与权限](docs/03-需求分析.md)|[概要设计](docs/04-概要设计.md)|
+|[详细设计与库存事务](docs/05-详细设计.md)|[数据库表与数据字典](docs/06-数据库设计.md)|
+|[接口规范](docs/07-接口文档.md)|[测试计划与实测](docs/08-软件测试.md)|
+|[DataGrip 使用说明](docs/09-DataGrip使用说明.md)|[开发日志](docs/10-项目开发日志.md)|
+|[前端核心代码阅读指南](docs/前端核心代码阅读指南.md)|[后端核心代码阅读指南](docs/后端核心代码阅读指南.md)|
+|[32 项前端接口核对表](docs/前端接口对接核对表.md)|[设计图索引](docs/diagrams/README.md)|
+|[真实浏览器截图](docs/screenshots/README.md)| |
