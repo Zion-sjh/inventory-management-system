@@ -1,0 +1,11 @@
+node_modules/
+target/
+dist/
+.idea/
+*.iml
+*.log
+.env
+.env.*
+!.env.example
+application-local.*
+.local/
