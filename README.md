@@ -1,6 +1,6 @@
 # 商品库存管理系统
 
-已完成阶段一工程初始化和阶段二需求设计。阶段三交付 MySQL 建表、种子数据、MyBatis 查询探针，并在隔离 MySQL 8.0.45 上验证。当前可运行 Vue 欢迎页和 Spring Boot 健康接口。单仓库商品、分类、供应商、出入库、库存预警和历史、用户权限及 ECharts 首页统计属于后续业务开发范围。设计采用 ADMIN / STAFF 双角色、每笔一种商品、提交即记账；库存与流水同事务。
+阶段一工程初始化、阶段二需求设计及阶段三数据库验收均已完成。本机 MySQL 8.0.45 的 3306 实例已初始化 inventory_management，Spring Boot 正常模式使用专用应用账号连接并通过 MyBatis 查询验证。当前可运行 Vue 欢迎页和 Spring Boot 健康接口。单仓库商品、分类、供应商、出入库、库存预警和历史、用户权限及 ECharts 首页统计属于后续业务开发范围。设计采用 ADMIN / STAFF 双角色、每笔一种商品、提交即记账；库存与流水同事务。
 
 ## 架构与技术栈
 
@@ -26,6 +26,8 @@
 |[DataGrip 与命令行操作](docs/09-DataGrip使用说明.md)|[SQL 目录](sql)|
 
 ## 初始化与启动
+
+当前设备已建库、导入种子并写入本地应用账号配置，直接执行正常模式启动即可。下方初始化步骤用于新设备或全新项目库。DataGrip 已有数据源刷新后，在 Schemas 中勾选 inventory_management，即可在 Tables 下查看六张表。
 
 1. 用已有的 MySQL 管理连接检查登录权限及项目库状态。对新库按 [DataGrip 与命令行教程](docs/09-DataGrip使用说明.md) 执行 [init.sql](sql/init.sql)。它等于 [01-schema.sql](sql/01-schema.sql) 和 [02-seed.sql](sql/02-seed.sql) 顺序拼接，无外部路径依赖。用 [03-verify.sql](sql/03-verify.sql) 只读验收。已有来源不明或结构不同的库，先检查，不执行导入。
 2. 由管理连接建立项目专用账号 inventory_app@127.0.0.1，并按 [04-app-grants.sql](sql/04-app-grants.sql) 授权。复制 backend/application-local.properties.example 为同目录 application-local.properties，填写本地应用账户密码。这个实际配置文件被 Git 忽略。IDEA 运行 Backend 时将工作目录设为 backend。
