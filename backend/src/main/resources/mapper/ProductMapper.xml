@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.course.inventory.mapper.ProductMapper">
+    <sql id="view">
+        p.id, p.product_code, p.name, p.category_id, p.supplier_id, p.specification, p.unit,
+        p.purchase_price, p.sale_price, p.warning_stock, c.name AS category_name,
+        s.name AS supplier_name, p.status, p.stock, p.created_at, p.updated_at
+    </sql>
+    <sql id="joins">
+        FROM product p JOIN category c ON c.id = p.category_id LEFT JOIN supplier s ON s.id = p.supplier_id
+    </sql>
+    <sql id="stockState">
+        CASE WHEN p.stock = 0 THEN 'OUT_OF_STOCK'
+             WHEN p.stock &lt;= p.warning_stock THEN 'LOW'
+             ELSE 'NORMAL' END
+    </sql>
+    <sql id="filters">
+        <where>
+            <if test="filter.keyword != null">AND p.name LIKE #{filter.keyword} ESCAPE '!'</if>
+            <if test="filter.productCode != null">AND p.product_code = #{filter.productCode}</if>
+            <if test="filter.categoryId != null">AND p.category_id = #{filter.categoryId}</if>
+            <if test="filter.status != null">AND p.status = #{filter.status}</if>
+            <if test="filter.warnings">AND p.status = 1 AND p.stock &lt;= p.warning_stock</if>
+            <if test="filter.stockStatus != null">AND (<include refid="stockState"/>) = #{filter.stockStatus}</if>
+        </where>
+    </sql>
+    <select id="find" resultType="com.course.inventory.vo.ProductView">
+        SELECT <include refid="view"/> <include refid="joins"/> WHERE p.id = #{id}
+    </select>
+    <select id="lock" resultType="com.course.inventory.entity.ProductStock" flushCache="true">
+        SELECT id, category_id, supplier_id, stock, status FROM product WHERE id = #{id} FOR UPDATE
+    </select>
+    <select id="list" resultType="com.course.inventory.vo.ProductView">
+        SELECT <include refid="view"/> <include refid="joins"/> <include refid="filters"/>
+        ORDER BY p.id DESC LIMIT #{paging.pageSize} OFFSET #{paging.offset}
+    </select>
+    <select id="inventory" resultType="com.course.inventory.vo.InventoryView">
+        SELECT p.id, p.product_code, p.name, p.category_id, c.name AS category_name, p.unit,
+            p.stock, p.warning_stock, p.status, <include refid="stockState"/> AS stock_status, p.updated_at
+        FROM product p JOIN category c ON c.id = p.category_id <include refid="filters"/>
+        <choose>
+            <when test="filter.warnings">ORDER BY p.stock, p.id</when>
+            <otherwise>ORDER BY p.id DESC</otherwise>
+        </choose>
+        LIMIT #{paging.pageSize} OFFSET #{paging.offset}
+    </select>
+    <select id="count" resultType="long">SELECT COUNT(*) FROM product p <include refid="filters"/></select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="key.id">
+        INSERT INTO product (product_code, name, category_id, supplier_id, specification, unit,
+            purchase_price, sale_price, warning_stock)
+        VALUES (#{row.productCode}, #{row.name}, #{categoryId}, #{supplierId}, #{row.specification}, #{row.unit},
+            #{purchasePrice}, #{salePrice}, #{row.warningStock})
+    </insert>
+    <!-- 普通编辑只维护主数据，不写 stock。 -->
+    <update id="update">
+        UPDATE product SET product_code = #{row.productCode}, name = #{row.name}, category_id = #{categoryId},
+            supplier_id = #{supplierId}, specification = #{row.specification}, unit = #{row.unit},
+            purchase_price = #{purchasePrice}, sale_price = #{salePrice}, warning_stock = #{row.warningStock}
+        WHERE id = #{id}
+    </update>
+    <update id="updateStatus">UPDATE product SET status = #{status} WHERE id = #{id}</update>
+    <!-- 条件更新将数量校验与写入合并成 MySQL 原子操作，同时防止整数溢出。 -->
+    <update id="increase">
+        UPDATE product SET stock = stock + #{quantity}
+        WHERE id = #{id} AND status = 1 AND stock &lt;= 2147483647 - #{quantity}
+    </update>
+    <update id="decrease">
+        UPDATE product SET stock = stock - #{quantity}
+        WHERE id = #{id} AND status = 1 AND stock &gt;= #{quantity}
+    </update>
+</mapper>

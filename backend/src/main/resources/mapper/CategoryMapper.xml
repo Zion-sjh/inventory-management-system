@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.course.inventory.mapper.CategoryMapper">
+    <sql id="columns">id, name, description, status, created_at, updated_at</sql>
+    <select id="find" resultType="com.course.inventory.vo.CategoryView">
+        SELECT <include refid="columns"/> FROM category WHERE id = #{id}
+    </select>
+    <select id="lockStatus" resultType="int">SELECT status FROM category WHERE id = #{id} FOR UPDATE</select>
+    <sql id="filters">
+        <where>
+            <if test="keyword != null">AND name LIKE #{keyword} ESCAPE '!'</if>
+            <if test="status != null">AND status = #{status}</if>
+        </where>
+    </sql>
+    <select id="list" resultType="com.course.inventory.vo.CategoryView">
+        SELECT <include refid="columns"/> FROM category <include refid="filters"/>
+        ORDER BY id DESC LIMIT #{paging.pageSize} OFFSET #{paging.offset}
+    </select>
+    <select id="count" resultType="long">SELECT COUNT(*) FROM category <include refid="filters"/></select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="key.id">
+        INSERT INTO category (name, description) VALUES (#{row.name}, #{row.description})
+    </insert>
+    <update id="update">UPDATE category SET name = #{row.name}, description = #{row.description}, status = #{status} WHERE id = #{id}</update>
+    <delete id="delete">DELETE FROM category WHERE id = #{id}</delete>
+</mapper>
