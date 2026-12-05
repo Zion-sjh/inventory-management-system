@@ -1,6 +1,6 @@
 # 商品库存管理系统
 
-本项目已完成阶段一工程初始化与阶段二需求、设计。当前可运行的功能是 Vue 欢迎页和 Spring Boot 健康接口。单仓库商品、分类、供应商、出入库、库存预警和历史、用户权限及 ECharts 首页统计属于后续业务开发范围。设计采用 ADMIN / STAFF 双角色、每笔一种商品、提交即记账；库存与流水同事务。
+已完成阶段一工程初始化和阶段二需求设计。阶段三交付 MySQL 建表、种子数据、MyBatis 查询探针，并在隔离 MySQL 8.0.45 上验证。当前可运行 Vue 欢迎页和 Spring Boot 健康接口。单仓库商品、分类、供应商、出入库、库存预警和历史、用户权限及 ECharts 首页统计属于后续业务开发范围。设计采用 ADMIN / STAFF 双角色、每笔一种商品、提交即记账；库存与流水同事务。
 
 ## 架构与技术栈
 
@@ -10,7 +10,7 @@
 |---|---|
 |frontend/|Vue 工程、锁文件、Vite 开发代理|
 |backend/|Spring Boot 工程、Maven Wrapper、bootstrap 健康检查|
-|sql/|数据库辅助检查，阶段三补充建库及数据脚本|
+|sql/|建表、种子数据、完整初始化、只读验收及应用账号授权|
 |docs/|项目文档、diagrams 设计源文件及 SVG、screenshots 运行截图|
 |AGENTS.md|后续开发、权限与验收规范|
 
@@ -23,25 +23,37 @@
 |[详细设计与库存事务](docs/05-详细设计.md)|[六表设计与数据字典](docs/06-数据库设计.md)|
 |[接口规范](docs/07-接口文档.md)|[软件测试计划](docs/08-软件测试.md)|
 |[设计图索引](docs/diagrams/README.md)|[开发日志](docs/10-项目开发日志.md)|
+|[DataGrip 与命令行操作](docs/09-DataGrip使用说明.md)|[SQL 目录](sql)|
 
-## 启动
-后端终端进入 backend：`./mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=bootstrap`（PowerShell 建议将 -D 参数整体加引号）。
-前端终端进入 frontend：`npm ci`，`npm run dev`。
-页面 http://localhost:5173；后端 http://localhost:8080/api/health。
-bootstrap 显式排除数据源自动配置，仅验证 HTTP，不表示数据库成功。正常数据库模式需要设置进程环境变量 DB_URL、DB_USERNAME、DB_PASSWORD，或使用被忽略的 backend/application-local.properties。禁止提交真实密码。
+## 初始化与启动
+
+1. 用已有的 MySQL 管理连接检查登录权限及项目库状态。对新库按 [DataGrip 与命令行教程](docs/09-DataGrip使用说明.md) 执行 [init.sql](sql/init.sql)。它等于 [01-schema.sql](sql/01-schema.sql) 和 [02-seed.sql](sql/02-seed.sql) 顺序拼接，无外部路径依赖。用 [03-verify.sql](sql/03-verify.sql) 只读验收。已有来源不明或结构不同的库，先检查，不执行导入。
+2. 由管理连接建立项目专用账号 inventory_app@127.0.0.1，并按 [04-app-grants.sql](sql/04-app-grants.sql) 授权。复制 backend/application-local.properties.example 为同目录 application-local.properties，填写本地应用账户密码。这个实际配置文件被 Git 忽略。IDEA 运行 Backend 时将工作目录设为 backend。
+3. 正常运行模式是 Spring Boot 默认模式。配置项为 DB_HOST（默认 localhost）、DB_PORT（3306）、DB_NAME（inventory_management）、DB_USERNAME（inventory_app）、DB_PASSWORD（必填）。同机运行、按 127.0.0.1 授权时，示例配置显式选用该地址。也可在 IDE 的本地运行配置中设置进程环境变量。
+4. 在 backend 执行下列启动命令。正常模式启动前执行数据库查询，连接或探针失败时中止启动。运行期间接不上数据库时，健康接口返回 HTTP 503、status DOWN。
+5. 前端在 frontend 执行 npm ci、npm run dev，访问 http://localhost:5173。后端健康检查为 http://localhost:8080/api/health。
+
+```powershell
+# 正常模式
+.\mvnw.cmd spring-boot:run
+# 仅用于独立诊断 HTTP 的 bootstrap 模式，返回数据库未验证
+.\mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=bootstrap'
+```
+
+可执行包诊断启动仍支持在 backend 运行 java -jar target/inventory-backend-0.1.0.jar --spring.profiles.active=bootstrap。
+
 ## 验证
-backend：`./mvnw.cmd clean verify`。frontend：`npm run build`。提交 package-lock.json；后续安装使用 npm ci。
-默认可执行 JAR 与内置 Tomcat；后续可按需求适配 WAR 和 SpringBootServletInitializer，不安装独立 Tomcat。
-## 数据库安全检查
-在本机终端执行 sql/check-database.ps1，MySQL 客户端通过 -p 安全提示输入密码；不会写入仓库。建库探针需有权限且成功后立即删除该空探针库，不影响业务数据库。
 
-## 本机环境与注意事项
-使用 JDK 21.0.10，编译 release 17。不安装额外 JDK 或 IDE。IDEA 已检测到相关插件文件，但 Ultimate 模块在现有配置中禁用，前端可使用内置终端。
-Maven Wrapper 3.9.11，项目级 .mvn/settings.xml 只使用 HTTPS Maven Central，避免传递 POM 的快照/里程碑仓库造成延迟；不覆盖用户和全局 Maven 配置。
-执行 npm ci 前先停止本项目 Vite，Windows 下运行中的原生模块可能造成 EPERM。前端全量使用 Element Plus，当前生产构建有包体积提示，后续页面开发时再按需优化。
-Git 身份仅本地配置为 Zion-sjh / 1538933804@qq.com。本阶段不上传 GitHub。
+在 backend 执行 .\mvnw.cmd clean verify。默认只运行 bootstrap 测试。需验证真实 MySQL 时，指向已导入演示数据的隔离库，在当前 PowerShell 设置 $env:INVENTORY_MYSQL_TEST='true' 后执行该命令，结束后移除该进程变量。三个集成测试检查真实 JDBC、MyBatis 中文对象映射和正常模式健康接口。在 frontend 执行 npm run build 验证生产构建。默认使用内置 Tomcat，无需另装独立 Tomcat。
 
-## 阶段一实际结果
-后端 verify 成功，JUnit 1/1通过，Java17字节码；前端 install、ci、build成功，浏览器代理请求及失败恢复验证通过。详见 docs/10-项目开发日志.md。
-可执行包启动：进入 backend，运行 `java -jar target/inventory-backend-0.1.0.jar --spring.profiles.active=bootstrap`。
-数据库登录及建库权限未验证；IDEA交互式项目导入仍需本机界面确认。阶段一无业务功能。
+演示账号只用于隔离演示数据。下列是随项目公开的示例密码，导入生成 BCrypt 哈希，尚无业务登录页。勿将这些示例复用于数据库用户或实际账号。
+
+|系统演示账号|角色|公开演示密码|
+|---|---|---|
+|demo_admin|ADMIN|InventoryDemoAdmin!2026|
+|demo_staff|STAFF|InventoryDemoStaff!2026|
+|demo_staff2|STAFF|InventoryDemoStaff2!2026|
+
+## 本机环境
+
+Maven Wrapper 的项目级仓库为 HTTPS Maven Central。执行 npm ci 前先停止占用 node_modules 的本项目 Vite。前端开发可用 IDEA 内置终端。IDEA 可见界面的导入和锁问题仍由用户验证。阶段一和后续实测结果见 [开发日志](docs/10-项目开发日志.md)。

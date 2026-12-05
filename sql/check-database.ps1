@@ -1,6 +1,8 @@
-$ErrorActionPreference='Stop'
-$dbUser=Read-Host 'MySQL 用户名'
-$probe='inventory_permission_probe_'+[guid]::NewGuid().ToString('N')
-& 'C:\Program Files\MySQL\MySQL Server 8.0in\mysql.exe' -h 127.0.0.1 -P 3306 -u $dbUser -p -e "SELECT VERSION(), CURRENT_USER(); CREATE DATABASE $probe; DROP DATABASE $probe;"
-if ($LASTEXITCODE -ne 0) { throw '数据库登录或建库权限检查失败' }
-Write-Host '数据库登录与建库权限验证通过'
+$ErrorActionPreference = 'Stop'
+$mysql = 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe'
+if (-not (Test-Path -LiteralPath $mysql)) {
+    throw '未找到 MySQL 8.0 客户端。请在 DataGrip 中执行相同的只读查询。'
+}
+$dbUser = Read-Host 'MySQL 用户名'
+& $mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u $dbUser -p --execute 'SELECT VERSION(), CURRENT_USER(); SHOW DATABASES LIKE ''inventory_management''; SHOW GRANTS;'
+if ($LASTEXITCODE -ne 0) { throw 'MySQL 登录验证失败' }

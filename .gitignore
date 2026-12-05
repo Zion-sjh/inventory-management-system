@@ -9,3 +9,4 @@ dist/
 !.env.example
 application-local.*
 .local/
+!backend/application-local.properties.example

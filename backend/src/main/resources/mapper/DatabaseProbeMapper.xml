@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.course.inventory.mapper.DatabaseProbeMapper">
+    <select id="ping" resultType="int" useCache="false">
+        SELECT 1
+    </select>
+    <select id="firstCategory" resultType="com.course.inventory.mapper.DatabaseProbeMapper$CategorySample">
+        SELECT id, name FROM category ORDER BY id LIMIT 1
+    </select>
+    <select id="firstProduct" resultType="com.course.inventory.mapper.DatabaseProbeMapper$ProductSample">
+        SELECT id, product_code, name, stock FROM product ORDER BY id LIMIT 1
+    </select>
+    <select id="firstUser" resultType="com.course.inventory.mapper.DatabaseProbeMapper$UserSample">
+        SELECT id, username, real_name, role FROM sys_user ORDER BY id LIMIT 1
+    </select>
+</mapper>
