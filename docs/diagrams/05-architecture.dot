@@ -1,0 +1,6 @@
+digraph G {
+graph [rankdir=TB, label="系统总体架构", labelloc=t, fontname="Microsoft YaHei", fontsize=20, bgcolor="white", pad=.25, nodesep=.32, ranksep=.38];
+node [shape=box, style="rounded,filled", fillcolor="#EFF6FF", color="#48678C", fontname="Microsoft YaHei", fontsize=13, margin=".30,.12"];
+edge [color="#536B85", fontname="Microsoft YaHei", fontsize=11, arrowsize=.72];
+n0[label="用户浏览器",shape=box];n1[label="Vue 3 · 5173\nRouter / Element Plus / ECharts",shape=box];n0->n1;n2[label="Axios / HTTP / JSON\nVite 转发 /api",shape=box];n1->n2;n3[label="Spring Boot Controller · 8080",shape=box];n2->n3;n4[label="Service 业务与事务",shape=box];n3->n4;n5[label="原生 MyBatis Mapper",shape=box];n4->n5;n6[label="MySQL 8.0 · 3306",shape=box];n5->n6;
+}

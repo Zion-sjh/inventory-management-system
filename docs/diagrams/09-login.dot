@@ -1,0 +1,6 @@
+digraph G {
+graph [rankdir=TB, label="用户登录流程", labelloc=t, fontname="Microsoft YaHei", fontsize=20, bgcolor="white", pad=.25, nodesep=.32, ranksep=.38];
+node [shape=box, style="rounded,filled", fillcolor="#EFF6FF", color="#48678C", fontname="Microsoft YaHei", fontsize=13, margin=".30,.12"];
+edge [color="#536B85", fontname="Microsoft YaHei", fontsize=11, arrowsize=.72];
+n0[label="获取 CSRF 并输入凭据",shape=oval];n1[label="CSRF 有效？",shape=diamond];n2[label="账号启用且 BCrypt 验证通过？",shape=diamond];n3[label="轮换会话 ID / 保存身份",shape=box];n4[label="返回用户并刷新 CSRF",shape=box];n5[label="403 CSRF 无效",shape=box];n6[label="401 认证失败",shape=box];n0->n1;n1->n2[label="是"];n1->n5[label="否"];n2->n3[label="是"];n2->n6[label="否"];n3->n4;
+}

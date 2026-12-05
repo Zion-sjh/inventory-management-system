@@ -1,0 +1,7 @@
+digraph G {
+graph [rankdir=LR, label="系统用例图", labelloc=t, fontname="Microsoft YaHei", fontsize=20, bgcolor="white", pad=.25, nodesep=.32, ranksep=.38];
+node [shape=box, style="rounded,filled", fillcolor="#EFF6FF", color="#48678C", fontname="Microsoft YaHei", fontsize=13, margin=".30,.12"];
+edge [color="#536B85", fontname="Microsoft YaHei", fontsize=11, arrowsize=.72];
+a[label="管理员 ADMIN",shape=plaintext];s[label="仓管员 STAFF",shape=plaintext];subgraph cluster_app {label="商品库存管理系统";fontname="Microsoft YaHei";u0[label="登录、退出与身份查询",shape=ellipse];u1[label="首页统计",shape=ellipse];u2[label="商品、分类、供应商查询",shape=ellipse];u3[label="办理入库与出库",shape=ellipse];u4[label="库存、预警及历史查询",shape=ellipse];u5[label="商品、分类、供应商维护",shape=ellipse];u6[label="用户维护、角色分配与密码重置",shape=ellipse];}
+edge [dir=none];a->u0;s->u0;a->u1;s->u1;a->u2;s->u2;a->u3;s->u3;a->u4;s->u4;a->u5;a->u6;
+}

@@ -1,0 +1,7 @@
+digraph G {
+graph [rankdir=TB, label="系统功能模块", labelloc=t, fontname="Microsoft YaHei", fontsize=20, bgcolor="white", pad=.25, nodesep=.32, ranksep=.38];
+node [shape=box, style="rounded,filled", fillcolor="#EFF6FF", color="#48678C", fontname="Microsoft YaHei", fontsize=13, margin=".30,.12"];
+edge [color="#536B85", fontname="Microsoft YaHei", fontsize=11, arrowsize=.72];
+root[label="商品库存管理系统"]; root->{x y z};
+x[label="账号与权限\n登录、退出、用户管理"]; y[label="基础资料\n商品、分类、供应商"]; z[label="库存业务\n入库、出库、库存预警\n历史记录、首页统计"];
+}

@@ -1,5 +1,29 @@
 # 商品库存管理系统
-阶段一初始化，尚未实现库存业务。IDEA 打开本根目录，将 backend/pom.xml 导入 Maven；Project SDK 选现有 JDK 21，语言/编译目标17，Maven 选 Wrapper。前端在 IDEA 终端执行 npm 命令。DataGrip 管理 MySQL。
+
+本项目已完成阶段一工程初始化与阶段二需求、设计。当前可运行的功能是 Vue 欢迎页和 Spring Boot 健康接口。单仓库商品、分类、供应商、出入库、库存预警和历史、用户权限及 ECharts 首页统计属于后续业务开发范围。设计采用 ADMIN / STAFF 双角色、每笔一种商品、提交即记账；库存与流水同事务。
+
+## 架构与技术栈
+
+浏览器 → Vue 3.5.47 / Element Plus / Vue Router / ECharts → Axios / Vite 8.4.1 → Spring Boot 3.5.16（内置 Tomcat）→ 原生 MyBatis Starter 3.0.5 → MySQL 8.0.45。IDEA 打开项目根目录并导入 backend/pom.xml，Project SDK 选已有 JDK 21.0.10，编译目标 17，Maven 选 Wrapper 3.9.11。前端使用 Node 22.22.2 与 npm 10.9.7；DataGrip 管理 MySQL。
+
+|路径|用途|
+|---|---|
+|frontend/|Vue 工程、锁文件、Vite 开发代理|
+|backend/|Spring Boot 工程、Maven Wrapper、bootstrap 健康检查|
+|sql/|数据库辅助检查，阶段三补充建库及数据脚本|
+|docs/|项目文档、diagrams 设计源文件及 SVG、screenshots 运行截图|
+|AGENTS.md|后续开发、权限与验收规范|
+
+## 设计文档
+
+|文档|文档|
+|---|---|
+|[可行性分析](docs/01-可行性分析.md)|[项目开发计划](docs/02-项目开发计划.md)|
+|[系统需求与权限](docs/03-需求分析.md)|[概要设计与前端页面](docs/04-概要设计.md)|
+|[详细设计与库存事务](docs/05-详细设计.md)|[六表设计与数据字典](docs/06-数据库设计.md)|
+|[接口规范](docs/07-接口文档.md)|[软件测试计划](docs/08-软件测试.md)|
+|[设计图索引](docs/diagrams/README.md)|[开发日志](docs/10-项目开发日志.md)|
+
 ## 启动
 后端终端进入 backend：`./mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=bootstrap`（PowerShell 建议将 -D 参数整体加引号）。
 前端终端进入 frontend：`npm ci`，`npm run dev`。

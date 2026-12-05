@@ -1,0 +1,6 @@
+digraph G {
+graph [rankdir=TB, label="数据库 E-R 图", labelloc=t, fontname="Microsoft YaHei", fontsize=20, bgcolor="white", pad=.25, nodesep=.65, ranksep=.82];
+node [shape=box, style="rounded,filled", fillcolor="#EFF6FF", color="#48678C", fontname="Microsoft YaHei", fontsize=13, margin=".30,.12"];
+edge [labeldistance=1.45, color="#536B85", fontname="Microsoft YaHei", fontsize=11, arrowsize=.72];
+"sys_user"[shape=record,label="{sys_user|PK id\lusername\lreal_name\lrole\l}"];"category"[shape=record,label="{category|PK id\lname\l}"];"supplier"[shape=record,label="{supplier|PK id\lname\l}"];"product"[shape=record,label="{product|PK id\lproduct_code\lname\lFK category_id\lFK supplier_id\lstock\lwarning_stock\l}"];"stock_in"[shape=record,label="{stock_in|PK id\lrecord_no\lFK product_id\lFK supplier_id\lquantity\lFK operator_id\l}"];"stock_out"[shape=record,label="{stock_out|PK id\lrecord_no\lFK product_id\lquantity\lFK operator_id\l}"];"category"->"product"[taillabel="1",headlabel="0..N"];"supplier"->"product"[taillabel="0..1",headlabel="0..N"];"supplier"->"stock_in"[taillabel="1",headlabel="0..N"];"sys_user"->"stock_in"[taillabel="1",headlabel="0..N"];"sys_user"->"stock_out"[taillabel="1",headlabel="0..N"];"product"->"stock_in"[taillabel="1",headlabel="0..N"];"product"->"stock_out"[taillabel="1",headlabel="0..N"];
+}

@@ -1,0 +1,15 @@
+digraph G {
+graph [rankdir=TB, label="前后端交互示意", labelloc=t, fontname="Microsoft YaHei", fontsize=20, bgcolor="white", pad=.25, nodesep=.32, ranksep=.38];
+node [shape=box, style="rounded,filled", fillcolor="#EFF6FF", color="#48678C", fontname="Microsoft YaHei", fontsize=13, margin=".30,.12"];
+edge [color="#536B85", fontname="Microsoft YaHei", fontsize=11, arrowsize=.72];
+graph [ranksep=.74];
+n0[label="Vue 页面",width=2.25];
+n1[label="Axios / Vite 代理",width=2.25];
+n2[label="Security / Controller",width=2.25];
+n3[label="Service / Mapper",width=2.25];
+n4[label="MySQL",width=2.25];
+n0 -> n1 [dir=both,label="↓ 请求 /api\n↑ 更新界面"];
+n1 -> n2 [dir=both,label="↓ 同源 Cookie / CSRF\n↑ HTTP 状态及 JSON"];
+n2 -> n3 [dir=both,label="↓ 已授权 DTO\n↑ VO 或业务异常"];
+n3 -> n4 [dir=both,label="↓ 参数化 SQL\n↑ 结果 / 影响行数"];
+}

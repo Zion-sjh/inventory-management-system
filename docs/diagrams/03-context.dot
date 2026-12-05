@@ -1,0 +1,6 @@
+digraph G {
+graph [rankdir=LR, label="顶层数据流图", labelloc=t, fontname="Microsoft YaHei", fontsize=20, bgcolor="white", pad=.25, nodesep=.32, ranksep=.62];
+node [shape=box, style="rounded,filled", fillcolor="#EFF6FF", color="#48678C", fontname="Microsoft YaHei", fontsize=13, margin=".30,.12"];
+edge [color="#536B85", fontname="Microsoft YaHei", fontsize=11, arrowsize=.72];
+a[label="管理员 ADMIN",shape=box,style=filled,fillcolor="#F4F4F4"];s[label="仓管员 STAFF",shape=box,style=filled,fillcolor="#F4F4F4"];p[label="0 商品库存\n管理系统",shape=box];a->p[label="认证请求"];p->a[label="认证结果"];a->p[label="维护数据"];p->a[label="维护结果"];a->p[label="出入库数据"];p->a[label="记账结果"];a->p[label="查询条件"];p->a[label="查询结果"];s->p[label="认证请求"];p->s[label="认证结果"];s->p[label="出入库数据"];p->s[label="记账结果"];s->p[label="查询条件"];p->s[label="查询结果"];
+}

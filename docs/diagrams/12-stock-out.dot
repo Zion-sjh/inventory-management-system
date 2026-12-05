@@ -1,0 +1,6 @@
+digraph G {
+graph [rankdir=TB, label="商品出库流程", labelloc=t, fontname="Microsoft YaHei", fontsize=20, bgcolor="white", pad=.25, nodesep=.32, ranksep=.38];
+node [shape=box, style="rounded,filled", fillcolor="#EFF6FF", color="#48678C", fontname="Microsoft YaHei", fontsize=13, margin=".30,.12"];
+edge [color="#536B85", fontname="Microsoft YaHei", fontsize=11, arrowsize=.72];
+n0[label="选择商品与提交表单",shape=oval];n1[label="商品 ID、数量和原因有效？",shape=diamond];n2[label="开启事务\n检查请求是否重复",shape=box];n3[label="按启用状态和库存充足条件\n原子扣减库存",shape=box];n4[label="成功修改一行？",shape=diamond];n5[label="写入业务记录\n提交事务",shape=box];n6[label="201 返回流水与库存",shape=box];n7[label="400 参数错误",shape=box];n8[label="回滚并返回 404 或 409\n商品不存在、停用或库存不足",shape=box];n9[label="回滚\n返回重复、并发冲突或内部错误",shape=box];n0->n1;n1->n2[label="是"];n1->n7[label="否"];n2->n3[label="可继续"];n2->n9[label="重复或锁冲突"];n3->n4;n3->n9[label="数据库错误"];n4->n5[label="是"];n4->n8[label="否"];n5->n6[label="成功"];n5->n9[label="失败"];
+}

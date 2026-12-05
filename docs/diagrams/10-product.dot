@@ -1,0 +1,6 @@
+digraph G {
+graph [rankdir=TB, label="商品新增流程", labelloc=t, fontname="Microsoft YaHei", fontsize=20, bgcolor="white", pad=.25, nodesep=.32, ranksep=.38];
+node [shape=box, style="rounded,filled", fillcolor="#EFF6FF", color="#48678C", fontname="Microsoft YaHei", fontsize=13, margin=".30,.12"];
+edge [color="#536B85", fontname="Microsoft YaHei", fontsize=11, arrowsize=.72];
+n0[label="提交商品新增表单",shape=oval];n1[label="字段与价格有效？",shape=diamond];n2[label="编号唯一且关联启用？",shape=diamond];n3[label="库存置 0\n并写入商品",shape=box];n4[label="返回 201",shape=box];n5[label="400 参数错误",shape=box];n6[label="409 重复或关联无效",shape=box];n7[label="500 写入失败",shape=box];n0->n1;n1->n2[label="是"];n1->n5[label="否"];n2->n3[label="是"];n2->n6[label="否"];n3->n4[label="成功"];n3->n6[label="唯一键冲突"];n3->n7[label="写入失败"];
+}

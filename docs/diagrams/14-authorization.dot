@@ -1,0 +1,6 @@
+digraph G {
+graph [rankdir=TB, label="用户权限校验流程", labelloc=t, fontname="Microsoft YaHei", fontsize=20, bgcolor="white", pad=.25, nodesep=.32, ranksep=.38];
+node [shape=box, style="rounded,filled", fillcolor="#EFF6FF", color="#48678C", fontname="Microsoft YaHei", fontsize=13, margin=".30,.12"];
+edge [color="#536B85", fontname="Microsoft YaHei", fontsize=11, arrowsize=.72];
+n0[label="接收受保护请求",shape=oval];n1[label="写请求的 CSRF 校验通过？",shape=diamond];n2[label="会话、账号状态与密码版本有效？",shape=diamond];n3[label="当前角色允许该操作？",shape=diamond];n4[label="执行业务",shape=box];n5[label="401 重新登录",shape=box];n6[label="403 权限不足",shape=box];n7[label="403 CSRF 无效",shape=box];n0->n1;n1->n2[label="是或无需校验"];n1->n7[label="否"];n2->n3[label="是"];n2->n5[label="否"];n3->n4[label="是"];n3->n6[label="否"];
+}
