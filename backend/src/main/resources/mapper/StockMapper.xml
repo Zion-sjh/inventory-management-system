@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.course.inventory.mapper.StockMapper">
+    <sql id="baseColumns">
+        r.id, r.record_no, r.product_id, p.product_code, p.name AS product_name, r.quantity,
+        r.operator_id, u.real_name AS operator_name, r.remark, r.created_at
+    </sql>
+    <sql id="inRows">
+        SELECT <include refid="baseColumns"/>, 'IN' AS type, r.supplier_id, s.name AS supplier_name,
+            NULL AS reason, NULL AS current_stock
+        FROM stock_in r JOIN product p ON p.id = r.product_id
+        JOIN sys_user u ON u.id = r.operator_id JOIN supplier s ON s.id = r.supplier_id
+    </sql>
+    <sql id="outRows">
+        SELECT <include refid="baseColumns"/>, 'OUT' AS type, NULL AS supplier_id, NULL AS supplier_name,
+            r.reason, NULL AS current_stock
+        FROM stock_out r JOIN product p ON p.id = r.product_id JOIN sys_user u ON u.id = r.operator_id
+    </sql>
+    <sql id="historyFilter">
+        <where>
+            <if test="filter.productId != null">AND r.product_id = #{filter.productId}</if>
+            <if test="filter.recordNo != null">AND r.record_no = #{filter.recordNo}</if>
+            <if test="filter.dates.from != null">AND r.created_at &gt;= #{filter.dates.from}</if>
+            <if test="filter.dates.until != null">AND r.created_at &lt; #{filter.dates.until}</if>
+        </where>
+    </sql>
+    <select id="history" resultType="com.course.inventory.vo.StockRecordView">
+        SELECT * FROM (
+            <if test="filter.type == null or filter.type == 'IN'">
+                <include refid="inRows"/> <include refid="historyFilter"/>
+            </if>
+            <if test="filter.type == null">UNION ALL</if>
+            <if test="filter.type == null or filter.type == 'OUT'">
+                <include refid="outRows"/> <include refid="historyFilter"/>
+            </if>
+        ) history
+        ORDER BY created_at DESC, type ASC, id DESC
+        LIMIT #{paging.pageSize} OFFSET #{paging.offset}
+    </select>
+    <select id="count" resultType="long">
+        SELECT SUM(rows_found) FROM (
+            <if test="filter.type == null or filter.type == 'IN'">
+                SELECT COUNT(*) AS rows_found FROM stock_in r <include refid="historyFilter"/>
+            </if>
+            <if test="filter.type == null">UNION ALL</if>
+            <if test="filter.type == null or filter.type == 'OUT'">
+                SELECT COUNT(*) AS rows_found FROM stock_out r <include refid="historyFilter"/>
+            </if>
+        ) counts
+    </select>
+    <sql id="table"><choose><when test="incoming">stock_in</when><otherwise>stock_out</otherwise></choose></sql>
+    <select id="exists" resultType="boolean">
+        SELECT EXISTS (SELECT 1 FROM <include refid="table"/> WHERE record_no = #{recordNo})
+    </select>
+    <!-- 条件更新失败后使用当前读，能看到刚提交的同编号流水。 -->
+    <select id="existingNumberForShare" resultType="string" flushCache="true" useCache="false">
+        SELECT record_no FROM <include refid="table"/> WHERE record_no = #{recordNo} FOR SHARE
+    </select>
+    <select id="find" resultType="com.course.inventory.vo.StockRecordView">
+        <choose><when test="incoming"><include refid="inRows"/></when><otherwise><include refid="outRows"/></otherwise></choose>
+        WHERE r.record_no = #{recordNo} FOR SHARE
+    </select>
+    <insert id="insertIn">
+        INSERT INTO stock_in (record_no, product_id, supplier_id, quantity, operator_id, remark)
+        VALUES (#{recordNo}, #{productId}, #{supplierId}, #{quantity}, #{operatorId}, #{remark})
+    </insert>
+    <insert id="insertOut">
+        INSERT INTO stock_out (record_no, product_id, quantity, operator_id, reason, remark)
+        VALUES (#{recordNo}, #{productId}, #{quantity}, #{operatorId}, #{reason}, #{remark})
+    </insert>
+</mapper>

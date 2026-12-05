@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.course.inventory.mapper.DashboardMapper">
+    <!-- 商品指标仅含启用商品；流水保留停用前历史，日期条件可走 created_at 索引。 -->
+    <select id="summary" resultType="com.course.inventory.vo.DashboardViews$Summary">
+        SELECT COUNT(*) AS product_kinds, COALESCE(SUM(stock), 0) AS total_stock,
+          (SELECT COALESCE(SUM(quantity), 0) FROM stock_in
+            WHERE created_at &gt;= #{from} AND created_at &lt; #{until}) AS today_in,
+          (SELECT COALESCE(SUM(quantity), 0) FROM stock_out
+            WHERE created_at &gt;= #{from} AND created_at &lt; #{until}) AS today_out,
+          COUNT(CASE WHEN stock &lt;= warning_stock THEN 1 END) AS warning_count
+        FROM product WHERE status = 1
+    </select>
+    <select id="trends" resultType="com.course.inventory.vo.DashboardViews$Daily">
+        SELECT business_day AS date, SUM(in_qty) AS in_quantity, SUM(out_qty) AS out_quantity
+        FROM (
+            SELECT DATE(created_at) AS business_day, SUM(quantity) AS in_qty, 0 AS out_qty
+            FROM stock_in WHERE created_at &gt;= #{from} AND created_at &lt; #{until} GROUP BY DATE(created_at)
+            UNION ALL
+            SELECT DATE(created_at), 0, SUM(quantity)
+            FROM stock_out WHERE created_at &gt;= #{from} AND created_at &lt; #{until} GROUP BY DATE(created_at)
+        ) daily
+        GROUP BY business_day ORDER BY business_day
+    </select>
+    <select id="categories" resultType="com.course.inventory.vo.DashboardViews$CategorySlice">
+        SELECT c.id AS category_id, c.name AS category_name, COUNT(*) AS product_count
+        FROM product p JOIN category c ON c.id = p.category_id
+        WHERE p.status = 1 GROUP BY c.id, c.name ORDER BY c.id
+    </select>
+</mapper>
