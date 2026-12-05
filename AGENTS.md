@@ -7,7 +7,7 @@
 - IDEA 2026.1.2 统一开发前端和后端，DataGrip 管理 MySQL。既有启动配置及全局环境保留。
 - JDK 21.0.10、Java release 17、Maven Wrapper 3.9.11、Node.js 22.22.2、npm 10.9.7、MySQL 8.0.45、Git 2.53.0。
 - Vue 3.5.47、Vite 8.4.1、plugin-vue 6.1.1、Element Plus 2.14.9、Axios 1.22.0、Vue Router 4.6.4、ECharts 6.1.0。依赖以锁文件为准。
-- Spring Boot 3.5.16、原生 MyBatis Starter 3.0.5、Spring MVC、Validation、事务管理、MySQL Connector/J、内置 Tomcat 和 JUnit。传递依赖由 Boot BOM 管理。认证按详细设计引入 Spring Security。
+- Spring Boot 3.5.16、原生 MyBatis Starter 3.0.5、Spring MVC、Validation、事务管理、MySQL Connector/J、内置 Tomcat 和 JUnit。传递依赖由 Boot BOM 管理。Spring Security 已按详细设计接入，版本由 Boot BOM 管理。
 - 前后端分离，Vite 5173 将 /api 转发至 Spring Boot 8080，MySQL 3306。保持单体，禁止 Node.js 后端、SQLite、MyBatis-Plus 和 JPA 替代指定组件。保留已有 IDE 和工具，不增装非必要软件。
 
 ## 业务与权限
@@ -29,7 +29,7 @@
 - 仅六张核心表：sys_user、category、supplier、product、stock_in、stock_out。InnoDB、utf8mb4，主外键限制、金额 DECIMAL、参数化 SQL。商品与用户启停保留历史，供应商只启停，分类有商品关联不得删除，流水只追加。
 - 商品创建库存为 0，编辑接口不接收 stock。数量为正整数，库存不得为负。出库以商品状态和库存为条件原子扣减，检查影响行数；库存与记录同一 Service 事务，失败回滚。本次提交 UUID 生成唯一流水编号，重复不记账。
 - 0 为 OUT_OF_STOCK，0<库存≤预警值为 LOW，高于预警值为 NORMAL；预警清单只含启用商品。ECharts 使用真实 SQL 聚合口径。
-- Controller、Service、Mapper、Entity、DTO/VO、Config 分层。按 [接口契约](docs/07-接口文档.md) 使用 /api、HTTP 状态、JSON、分页与响应白名单，变更同步校订需求、设计、数据字典和测试。现有 /api/health 保留原格式，仅验证 HTTP。
+- Controller、Service、Mapper、Entity、DTO/VO、Config 分层。按 [接口契约](docs/07-接口文档.md) 使用 /api、HTTP 状态、JSON、分页与响应白名单，变更同步校订需求、设计、数据字典和测试。现有 /api/health 保留原格式；默认模式实际查询 MySQL，bootstrap 仅验证 HTTP。
 - 使用中文表单校验、加载/空态/错误反馈及启停确认。保密凭据通过本地配置或环境变量，Git 仅提交相关文件，不含缓存、构建产物及凭据。
 
 ## 测试与开发顺序
@@ -41,3 +41,5 @@
 每阶段更新 [开发日志](docs/10-项目开发日志.md)，按指导书记录实际进度、偏差与调整。阶段九整理组报告、每人至少800字总结、参考文献和测试材料。
 
 [DataGrip 使用说明](docs/09-DataGrip使用说明.md) 与 [SQL 初始化](sql/init.sql) 是项目级数据库操作依据。先检查现有库，演示初始化仅在空表时写入，应用权限由管理连接按表分配。数据库约束负责 PK、FK、唯一性和数值边界，库存记账与状态校验由后续事务 Service 实现。
+
+阶段四已完成 32 项后端接口。Vue 联调先取 CSRF，登录后刷新令牌，写操作携带会话及令牌。写操作集成测试必须使用 inventory_stage4_ 前缀的隔离库与匹配的数据目录，禁止连接正式演示库。

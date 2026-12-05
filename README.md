@@ -1,6 +1,6 @@
 # 商品库存管理系统
 
-阶段一工程初始化、阶段二需求设计及阶段三数据库验收均已完成。本机 MySQL 8.0.45 的 3306 实例已初始化 inventory_management，Spring Boot 正常模式使用专用应用账号连接并通过 MyBatis 查询验证。当前可运行 Vue 欢迎页和 Spring Boot 健康接口。单仓库商品、分类、供应商、出入库、库存预警和历史、用户权限及 ECharts 首页统计属于后续业务开发范围。设计采用 ADMIN / STAFF 双角色、每笔一种商品、提交即记账；库存与流水同事务。
+阶段四后端已完成，共 32 项接口，覆盖登录授权、用户管理、主数据维护、出入库、库存预警、历史记录和首页统计。业务页面待阶段五联调。本机 MySQL 8.0.45 的 3306 实例已初始化 inventory_management，Spring Boot 正常模式使用专用应用账号连接并通过 MyBatis 查询验证。Vue 欢迎页通过开发代理读取真实健康状态。设计采用 ADMIN / STAFF 双角色、每笔一种商品、提交即记账；库存与流水同事务。
 
 ## 架构与技术栈
 
@@ -23,7 +23,7 @@
 |[详细设计与库存事务](docs/05-详细设计.md)|[六表设计与数据字典](docs/06-数据库设计.md)|
 |[接口规范](docs/07-接口文档.md)|[软件测试计划](docs/08-软件测试.md)|
 |[设计图索引](docs/diagrams/README.md)|[开发日志](docs/10-项目开发日志.md)|
-|[DataGrip 与命令行操作](docs/09-DataGrip使用说明.md)|[SQL 目录](sql)|
+|[DataGrip 与命令行操作](docs/09-DataGrip使用说明.md)|[后端核心代码阅读指南](docs/后端核心代码阅读指南.md)|
 
 ## 初始化与启动
 
@@ -46,7 +46,9 @@
 
 ## 验证
 
-在 backend 执行 .\mvnw.cmd clean verify。默认只运行 bootstrap 测试。需验证真实 MySQL 时，指向已导入演示数据的隔离库，在当前 PowerShell 设置 $env:INVENTORY_MYSQL_TEST='true' 后执行该命令，结束后移除该进程变量。三个集成测试检查真实 JDBC、MyBatis 中文对象映射和正常模式健康接口。在 frontend 执行 npm run build 验证生产构建。默认使用内置 Tomcat，无需另装独立 Tomcat。
+在 backend 执行 .\mvnw.cmd clean verify，默认运行 bootstrap 测试。启用 INVENTORY_MYSQL_TEST=true 可运行 3 项真实 MySQL 只读测试。完整 HTTP 写入测试执行 13 项，须先创建独立 MySQL 实例并导入种子。将 sql/init.sql 和 sql/04-app-grants.sql 中的库名替换为同一个 inventory_stage4_ 前缀测试库，配置 DB_HOST、非 3306 的 DB_PORT、DB_NAME、测试应用账号及凭据，再设置 INVENTORY_WRITE_TEST=true 和 INVENTORY_TEST_DATADIR（独立实例的数据目录）。隔离管理账号密码通过 INVENTORY_TEST_ADMIN_PASSWORD 本地提供。测试会校验实际库名、端口和数据目录。前端回归使用 npm ci 和 npm run build。
+
+联调时先 GET /api/auth/csrf，再以 JSON POST /api/auth/login，成功后重新获取令牌。客户端保留同源 JSESSIONID，写请求带 X-CSRF-TOKEN。详见 [接口规范](docs/07-接口文档.md)。
 
 演示账号只用于隔离演示数据。下列是随项目公开的示例密码，导入生成 BCrypt 哈希，尚无业务登录页。勿将这些示例复用于数据库用户或实际账号。
 
