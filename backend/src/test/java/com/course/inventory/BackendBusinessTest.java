@@ -317,6 +317,85 @@ class BackendBusinessTest {
         assertThat(right.get("/stock-out?recordNo=" + outRecord).expect(200).path("total").asInt()).isEqualTo(1);
     }
 
+@Test
+    void sameRequestIdWithDifferentPayloadKeepsOriginalLedger() throws Exception {
+        String id = product(admin(), 10);
+        var clerk = staff();
+        String receipt = uuid();
+        String shipment = uuid();
+        var acceptedIn = clerk.send("POST", "/stock-in", in(id, "1", 40, receipt)).expect(201);
+        clerk.send("POST", "/stock-in", in(id, "1", 3, receipt)).error(409, "DUPLICATE_SUBMISSION");
+        var acceptedOut = clerk.send("POST", "/stock-out", out(id, 8, shipment)).expect(201);
+        clerk.send("POST", "/stock-out", out(id, 2, shipment)).error(409, "DUPLICATE_SUBMISSION");
+
+        assertThat(clerk.get("/stock-in?recordNo=" + acceptedIn.path("recordNo").asText()).expect(200)
+            .path("items").get(0).path("quantity").asInt()).isEqualTo(40);
+        assertThat(clerk.get("/stock-out?recordNo=" + acceptedOut.path("recordNo").asText()).expect(200)
+            .path("items").get(0).path("quantity").asInt()).isEqualTo(8);
+        assertLedger(id, 1, 1, 32);
+    }
+
+    @Test
+    void clientCannotSupplyStockOperatorId() throws Exception {
+        String id = product(admin(), 10);
+        var clerk = staff();
+        clerk.send("POST", "/stock-in", in(id, "1", 10, uuid())).expect(201);
+        var fakeReceipt = new LinkedHashMap<>(in(id, "1", 1, uuid()));
+        var fakeShipment = new LinkedHashMap<>(out(id, 1, uuid()));
+        fakeReceipt.put("operatorId", "1");
+        fakeShipment.put("operatorId", "1");
+
+        clerk.send("POST", "/stock-in", fakeReceipt).error(400, "VALIDATION_ERROR");
+        clerk.send("POST", "/stock-out", fakeShipment).error(400, "VALIDATION_ERROR");
+        assertLedger(id, 1, 0, 10);
+    }
+
+    @Test
+    void invalidWarningThresholdDoesNotChangeProduct() throws Exception {
+        var admin = admin();
+        String code = "TEST-" + suffix();
+        String id = admin.send("POST", "/products", productBody(code, 10)).expect(201).path("id").asText();
+        var bad = new LinkedHashMap<>(productBody(code, -1));
+
+        admin.send("PUT", "/products/" + id, bad).error(400, "VALIDATION_ERROR");
+        bad.put("warningStock", 2_147_483_648L);
+        admin.send("PUT", "/products/" + id, bad).error(400, "VALIDATION_ERROR");
+        assertThat(admin.get("/products/" + id).expect(200).path("warningStock").asInt()).isEqualTo(10);
+        assertLedger(id, 0, 0, 0);
+    }
+
+    @Test
+    void storesBcryptAndNeverSerializesCredentialsInUserViews() throws Exception {
+        var admin = admin();
+        String username = "test_" + suffix();
+        var created = admin.send("POST", "/users", newUser(username, "STAFF")).expect(201);
+        String hash = jdbc.queryForObject("SELECT password FROM sys_user WHERE username = ?", String.class, username);
+        var encoder = new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
+        assertThat(!NEW_PASSWORD.equals(hash) && encoder.matches(NEW_PASSWORD, hash)).isTrue();
+
+        var client = new ApiTestClient(port);
+        client.login(username, NEW_PASSWORD);
+        var current = client.get("/auth/me").expect(200);
+        var listed = admin.get("/users?keyword=" + username).expect(200).path("items").get(0);
+        for (var view : java.util.List.of(created, current, listed)) {
+            assertThat(view.has("password") || view.has("passwordHash") || view.has("password_hash")).isFalse();
+        }
+    }
+
+    @Test
+    void applicationAccountCannotRewriteOrDeleteHistory() {
+        for (String table : new String[]{"stock_in", "stock_out"}) {
+            for (String sql : new String[]{"UPDATE " + table + " SET quantity = quantity WHERE id = 0",
+                "DELETE FROM " + table + " WHERE id = 0"}) {
+                var failure = org.junit.jupiter.api.Assertions.assertThrows(
+                    org.springframework.dao.DataAccessException.class, () -> jdbc.update(sql));
+                var cause = (java.sql.SQLException) failure.getMostSpecificCause();
+                assertThat(cause.getErrorCode()).isEqualTo(1142);
+            }
+        }
+    }
+
+
     @Test
     void databaseInsertFailuresRollBackBothInventoryDirections() throws Exception {
         String id = product(admin(), 10);
