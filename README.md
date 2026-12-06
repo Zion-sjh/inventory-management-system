@@ -1,11 +1,15 @@
 
 # 商品库存管理系统
 
-面向中小商家的单仓库商品库存管理系统。阶段五已完成 Vue 的 9 个业务页面，对接 Spring Boot 的 32 项业务及认证接口。管理员维护主数据、库存和账号，仓管员查询商品、分类、供应商及库存，并登记出入库。每笔业务对应一种商品，提交即记账。库存更新与流水写入使用同一事务。
+面向中小商家的单仓库商品库存管理系统。阶段六已复核 Vue 的 9 个业务页面和 Spring Boot 的 32 项业务及认证接口。管理员维护主数据、库存和账号，仓管员查询商品、分类、供应商及库存，并登记出入库。每笔业务对应一种商品，提交即记账。库存更新与流水写入使用同一事务。
 
 ## 用 IDEA 打开项目
 
-在 IntelliJ IDEA 选择 **File → Open**，打开 `D:\software_engineering\inventory-management-system`。Maven 工具窗口导入 `backend/pom.xml`，Project SDK 选已有 JDK 21.0.10，Maven 选项目 Wrapper 3.9.11。Java 编译目标为 17。IDEA 项目视图可以查看前端和后端，在 Terminal 中分别打开两个终端标签。
+1. 在 IntelliJ IDEA 选择 **File → Open**，打开 `D:\software_engineering\inventory-management-system` 文件夹。在 Maven 工具窗口点击添加 Maven 项目，选中 `backend/pom.xml`。
+2. 在 **File → Project Structure → Project** 将 Project SDK 设为已安装的 JDK 21.0.10。Java 编译目标 17 由 POM 固定。
+3. 在 **Settings → Build, Execution, Deployment → Build Tools → Maven** 选择 Maven Wrapper。也可使用已验证的 Maven 3.9.11，避免选中旧 Maven。
+4. 在 **View → Tool Windows → Terminal** 运行 `node -v` 与 `npm.cmd -v`，本机验收版本为 22.22.2 和 10.9.7。项目窗口展开 `frontend/src/views` 双击 .vue 文件。磁盘检查确认 IDEA 2026.1.2 发行目录包含 JavaScript、Node.js 与 Vue 插件。插件是否启用、许可状态以及交互式导入在 IDEA 窗口中确认。终端可以独立完成前端启动和构建。
+5. 如用 IDEA 主类方式启动，建立 Spring Boot 或 Application 运行配置，主类为 `com.course.inventory.InventoryApplication`，模块选 backend，工作目录设为项目的 `backend`。确认配置使用 JDK 21，再运行。使用 Terminal 时执行“本机启动”中的命令。
 
 |路径|用途|
 |---|---|
@@ -42,6 +46,12 @@
 4. 用浏览器打开 [商品库存管理系统](http://localhost:5173)，使用下方的演示账号登录。Vite 将 `/api` 转到 8080。[后端健康检查](http://localhost:8080/api/health) 正常时返回 `status: UP` 和 `MySQL 已连接`。
 5. 在各自终端按 Ctrl+C 停止开发服务。前端构建可在 `frontend` 执行 `npm.cmd run build`，产物位于 `frontend/dist`。若把产物部署到其他 Web 服务，需配置前端路由回退至 index.html，并保持同源转发 `/api`。
 
+### Windows 便捷启动
+
+确保 MySQL80 正在运行，本机数据库已配置，前端依赖已按锁文件安装。关闭此前由本项目占用 8080 和 5173 的服务，在项目根目录运行 `.\start-system.cmd`。启动器检查 JDK、Node.js、Maven Wrapper、MySQL80 和端口，启动后端后等待正常 MySQL 健康响应，再启动前端并打印访问地址。服务窗口会保留日志。
+
+关闭时分别在两个新窗口按 Ctrl+C。若提示确认结束批处理，输入 Y。遇到端口占用，先核对脚本输出的 PID。MySQL80 继续运行。
+
 ### 新设备或全新项目库
 
 用管理连接先检查现有库。按 [DataGrip 使用说明](docs/09-DataGrip使用说明.md) 对新库导入 [init.sql](sql/init.sql)，再用 [03-verify.sql](sql/03-verify.sql) 只读验收。`init.sql` 包含 `01-schema.sql` 与 `02-seed.sql`。现有演示库可直接使用，其他来源或结构不同的库需先核对。
@@ -62,7 +72,7 @@
 
 ## 验证
 
-阶段五以 Edge 和隔离 MySQL 完成业务页面联调，32 项对接实测见核对表。前端 `npm.cmd ci` 及 `npm.cmd run build` 完成，后端 `clean verify` 共 17 项回归通过。阶段六正式系统验收在后续执行。
+阶段六复跑 32 项接口与九个页面，前端依赖安装及生产构建通过，后端 clean verify 共 17 项通过。现有 3306 演示库用于登录和查询，写入与故障恢复在独立 MySQL 实例验证。详情见 [正式联调与验收报告](docs/11-系统联调与验收.md)。
 
 后端执行 `.\mvnw.cmd clean verify` 默认运行 bootstrap 测试。启用 `INVENTORY_MYSQL_TEST=true` 可运行 3 项 MySQL 只读测试。13 项 HTTP 写入测试使用独立 MySQL 实例，将初始化与授权脚本的库名替换为同一个 `inventory_stage4_` 前缀测试库。配置独立的非 3306 端口、测试应用账号、数据目录，设置 `INVENTORY_WRITE_TEST=true` 和 `INVENTORY_TEST_DATADIR`。隔离管理员凭据通过本地 `INVENTORY_TEST_ADMIN_PASSWORD` 提供。测试会核验实际库名、端口与数据目录。
 
@@ -78,3 +88,4 @@
 |[前端核心代码阅读指南](docs/前端核心代码阅读指南.md)|[后端核心代码阅读指南](docs/后端核心代码阅读指南.md)|
 |[32 项前端接口核对表](docs/前端接口对接核对表.md)|[设计图索引](docs/diagrams/README.md)|
 |[真实浏览器截图](docs/screenshots/README.md)| |
+|[正式联调与验收报告](docs/11-系统联调与验收.md)|[用户使用手册](docs/用户使用手册.md)|
