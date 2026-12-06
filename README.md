@@ -131,7 +131,7 @@ MySQL80 已运行、本地数据库配置已填写、前端依赖已安装且 80
 
 在 Windows 11、Edge 和隔离 MySQL 验证了 **9 个页面、32 个业务及认证接口、30 条软件测试用例和 22 项后端自动化测试**。正式演示库对账差异和孤立外键记录均为 0。前端生产构建通过，入口 CSS 从 367.64 kB 降至 153.62 kB，两处 Vite 分块体积提示消除。5 并发、1,000 种商品和 10,072 笔记录的隔离样本整体 P95 为 731.4 ms。
 
-在 `frontend` 运行 `npm.cmd run build` 生成 `dist`，在 `backend` 运行 `.\mvnw.cmd clean verify` 默认执行 bootstrap 测试。完整 22 项包含真 MySQL 用例，运行前需准备独立 MySQL 实例、非 3306 端口和 `inventory_stage4_` 前缀测试库，并开启相应测试环境变量。测试条件与观察结果见[最终测试报告](docs/08-软件测试.md)及[质量与优化总结](docs/12-系统测试与优化总结.md)。
+在 `frontend` 运行 `npm.cmd run build` 生成 `dist`，在 `backend` 运行 `.\mvnw.cmd clean verify` 默认执行 bootstrap 测试。完整 22 项包含真 MySQL 用例，运行前需准备独立 MySQL 实例、非 3306 端口和 `inventory_stage4_` 前缀测试库，再设置 `INVENTORY_MYSQL_TEST=true`、`INVENTORY_WRITE_TEST=true` 与 `INVENTORY_TEST_DATADIR`。使用独立实例的 DB_HOST、DB_PORT、DB_NAME、DB_USERNAME、DB_PASSWORD 配置测试应用账号。隔离管理员密码可从 `INVENTORY_TEST_ADMIN_PASSWORD` 本机提供。测试条件与观察结果见[最终测试报告](docs/08-软件测试.md)及[质量与优化总结](docs/12-系统测试与优化总结.md)。
 
 ## 文档索引
 
