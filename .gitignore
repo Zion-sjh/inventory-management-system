@@ -10,3 +10,5 @@ dist/
 application-local.*
 .local/
 !backend/application-local.properties.example
+.mylogin.cnf
+*.secret
