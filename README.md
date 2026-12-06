@@ -1,7 +1,7 @@
 
 # 商品库存管理系统
 
-面向中小商家的单仓库商品库存管理系统。阶段六已复核 Vue 的 9 个业务页面和 Spring Boot 的 32 项业务及认证接口。管理员维护主数据、库存和账号，仓管员查询商品、分类、供应商及库存，并登记出入库。每笔业务对应一种商品，提交即记账。库存更新与流水写入使用同一事务。
+面向中小商家的单仓库商品库存管理系统。阶段七已完成全面测试与构建优化。Vue 的 9 个业务页面和 Spring Boot 的 32 项业务及认证接口均已重新验证。管理员维护主数据、库存和账号，仓管员查询商品、分类、供应商及库存，并登记出入库。每笔业务对应一种商品，提交即记账。库存更新与流水写入使用同一事务。
 
 ## 用 IDEA 打开项目
 
@@ -72,9 +72,9 @@
 
 ## 验证
 
-阶段六复跑 32 项接口与九个页面，前端依赖安装及生产构建通过，后端 clean verify 共 17 项通过。现有 3306 演示库用于登录和查询，写入与故障恢复在独立 MySQL 实例验证。详情见 [正式联调与验收报告](docs/11-系统联调与验收.md)。
+阶段七整理 30 条测试用例，后端 clean verify 共 22 项通过。前端锁定依赖安装和生产构建通过，Edge 生产预览复核九个页面及 32 项接口。正式 3306 演示库仅用于登录和查询。详见 [最终测试报告](docs/08-软件测试.md) 与 [质量和优化总结](docs/12-系统测试与优化总结.md)。
 
-后端执行 `.\mvnw.cmd clean verify` 默认运行 bootstrap 测试。启用 `INVENTORY_MYSQL_TEST=true` 可运行 3 项 MySQL 只读测试。13 项 HTTP 写入测试使用独立 MySQL 实例，将初始化与授权脚本的库名替换为同一个 `inventory_stage4_` 前缀测试库。配置独立的非 3306 端口、测试应用账号、数据目录，设置 `INVENTORY_WRITE_TEST=true` 和 `INVENTORY_TEST_DATADIR`。隔离管理员凭据通过本地 `INVENTORY_TEST_ADMIN_PASSWORD` 提供。测试会核验实际库名、端口与数据目录。
+后端执行 `.\mvnw.cmd clean verify` 默认运行 bootstrap 测试。启用 `INVENTORY_MYSQL_TEST=true` 可运行 3 项 MySQL 只读测试。18 项 HTTP 与数据库权限测试使用独立 MySQL 实例，将初始化与授权脚本的库名替换为同一个 `inventory_stage4_` 前缀测试库。配置独立的非 3306 端口、测试应用账号、数据目录，设置 `INVENTORY_WRITE_TEST=true` 和 `INVENTORY_TEST_DATADIR`。隔离管理员凭据通过本地 `INVENTORY_TEST_ADMIN_PASSWORD` 提供。测试会核验实际库名、端口与数据目录。
 
 ## 文档
 
@@ -89,3 +89,4 @@
 |[32 项前端接口核对表](docs/前端接口对接核对表.md)|[设计图索引](docs/diagrams/README.md)|
 |[真实浏览器截图](docs/screenshots/README.md)| |
 |[正式联调与验收报告](docs/11-系统联调与验收.md)|[用户使用手册](docs/用户使用手册.md)|
+|[系统测试与优化总结](docs/12-系统测试与优化总结.md)| |
